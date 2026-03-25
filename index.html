@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUIS AGAK MATEMATIKA TAPI OKE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #464646 50%, hsl(0, 0%, 56%) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 90%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 50px 30px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .welcome-screen h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .welcome-screen p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .start-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255,107,107,0.6);
+        }
+
+        .quiz-container {
+            display: none;
+            padding: 30px;
+        }
+
+        .question-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-number {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateX(5px);
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .option.wrong {
+            background: #ffcdd2;
+            border-color: #f44336;
+            color: #c62828;
+        }
+
+        .next-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .perfect { color: #4caf50; }
+        .good { color: #ff9800; }
+        .need-practice { color: #f44336; }
+
+        .play-again-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .play-again-btn:hover {
+            background: #1976d2;
+            transform: translateY(-2px);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .bounce {
+            animation: bounce 1s;
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            color: #ffd700;
+            font-size: 20px;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="stars" id="stars"></div>
+            <h1>🎉 KUIS AGAK MATEMATIKA 🎉</h1>
+            <p>BUKTIKAN BAHWA KAMU ITU PUNYA OTAK DAN KAMU BANGGA🚀</p>
+            <button class="start-btn bounce" onclick="startQuiz()">MULAI SEKARANG??????</button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div class="quiz-container" id="quizContainer">
+            <div class="question-header">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-number" id="questionNumber">Soal 1 dari 15</div>
+            </div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <button class="next-btn" onclick="nextQuestion()">LANJUTTTTTTTTTT ➡️</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-screen" id="resultScreen">
+            <h1>🎊 YOOOOOOOOOOOOOO 🎊</h1>
+            <div class="score" id="finalScore">0/15</div>
+            <p id="resultMessage"></p>
+            <button class="play-again-btn" onclick="restartQuiz()">MAU NGULANG GA KIDZ??? 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Berapa hasil dari 456 + 789?",
+                options: ["1245", "1234", "1244", "1255"],
+                correct: 0
+            },
+            {
+                question: "Apa hasil 1250 - 375?",
+                options: ["875", "865", "885", "895"],
+                correct: 0
+            },
+            {
+                question: "Siapa Penemu Gunting?",
+                options: ["Robert Hinchliffe", "Isaac Newton", "Albert Einstein", "Galileo Galilei"],
+                correct: 0
+            },
+            {
+                question: "Hasil bagi 96 ÷ 8 = ...",
+                options: ["12", "10", "14", "16"],
+                correct: 0
+            },
+            {
+                question: "Berapa 3/4 dari 24?",
+                options: ["16", "18", "20", "14"],
+                correct: 1
+            },
+            {
+                question: "Dari 5 apel, 2 dimakan. Berapa persen yang tersisa?",
+                options: ["60%", "40%", "50%", "70%"],
+                correct: 0
+            },
+            {
+                question: "Luas persegi panjang 8 cm × 5 cm = ...",
+                options: ["40 cm²", "13 cm²", "26 cm²", "45 cm²"],
+                correct: 0
+            },
+            {
+                question: "Keliling persegi sisi 7 cm = ...",
+                options: ["28 cm", "14 cm", "21 cm", "35 cm"],
+                correct: 0
+            },
+            {
+                question: "Nama Mata Uang Cina adalah ...",
+                options: ["Yuan", "Ringgit", "Won", "Yen"],
+                correct: 0
+            },
+            {
+                question: "15% dari 200 = ...",
+                options: ["30", "25", "35", "40"],
+                correct: 0
+            },
+            {
+                question: "Jika 1 kg = Rp15.000, berapa harga 3,5 kg?",
+                options: ["Rp45.000", "Rp52.500", "Rp60.000", "Rp42.000"],
+                correct: 1
+            },
+            {
+                question: "Berapa 7²?",
+                options: ["49", "14", "56", "77"],
+                correct: 0
+            },
+            {
+                question: "Volume balok 3×4×5 cm = ...",
+                options: ["60 cm³", "12 cm³", "50 cm³", "80 cm³"],
+                correct: 0
+            },
+            {
+                question: "Siapa Presiden Indonesia saat ini?",
+                options: ["Prabowo", "Susilo Bambang Yudhoyono", "Sawit", "Bacharuddin Jusuf Habibie"],
+                correct: 0
+            },
+            {
+                question: "Jika x + 15 = 27, berapa nilai x?",
+                options: ["12", "42", "10", "13"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            currentQuestion = 0;
+            score = 0;
+            showQuestion();
+            createStars();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Soal ${currentQuestion + 1} dari 15`;
+            document.getElementById('question').textContent = q.question;
+            
+            const options = document.getElementById('options');
+            options.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.textContent = option;
+                btn.onclick = () => selectOption(index);
+                options.appendChild(btn);
+            });
+
+            document.querySelector('.next-btn').style.display = 'none';
+            answered = false;
+            updateProgress();
+        }
+
+        function selectOption(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const correctIndex = questions[currentQuestion].correct;
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === correctIndex) {
+                    option.classList.add('correct');
+                    if (index === selectedIndex) score++;
+                } else if (index === selectedIndex) {
+                    option.classList.add('wrong');
+                }
+            });
+
+            document.querySelector('.next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = `${score}/15 (${percentage}%)`;
+            
+            const scoreEl = document.getElementById('finalScore');
+            const messageEl = document.getElementById('resultMessage');
+            
+            if (percentage >= 90) {
+                scoreEl.className = 'score perfect';
+                messageEl.textContent = '⭐⭐⭐ OMAYGAT BEATIFUL INI YANG PAK VINCENT CARI 🏆';
+            } else if (percentage >= 70) {
+                scoreEl.className = 'score good';
+                messageEl.textContent = '👍 KOK CUPU KALI KAU NI APAAALAH AWOKAWOK ✨';
+            } else {
+                scoreEl.className = 'score need-practice';
+                messageEl.textContent = '💪 PENSI AJA DECK CUPU MATEMATIKA MU 🔥';
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+        }
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < 20; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = '⭐';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+    </script>
+</body>
+</html>
